@@ -1,0 +1,143 @@
+name: Android Build APK and Release AAB
+
+on:
+  push:
+    branches:
+      - android-capacitor
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sovarion-android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-android-packages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Install Android SDK packages
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "Android sdkmanager was not found under $SDK_ROOT" >&2
+            exit 1
+          fi
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Check JavaScript syntax
+        run: npm run check:js
+
+      - name: Build web assets
+        run: npm run build
+
+      - name: Install Chromium for mobile gameplay tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Test gameplay, decisions and campaign persistence
+        run: npm run test:e2e
+
+      - name: Generate Android project and sync Capacitor
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          else
+            echo "Existing Android native project found; preserving it."
+          fi
+          npx cap sync android
+
+      - name: Build Debug APK for device testing
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug
+
+      - name: Verify Debug APK exists
+        run: test -s android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload Debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sovarion-playtest-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Install and launch APK on Android 16 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: |
+            adb logcat -c
+            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+            adb shell monkey -p com.sovarion.game 1
+            sleep 12
+            adb shell pidof com.sovarion.game
+            node scripts/android-webview-smoke.mjs
+            if adb logcat -d -t 4000 | grep -E "FATAL EXCEPTION|Fatal signal"; then
+              echo "Android emulator reported a fatal app crash." >&2
+              exit 1
+            fi
+
+      - name: Build signed Release AAB when signing secrets are configured
+        id: release
+        working-directory: android
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$RELEASE_STORE_PASSWORD" ] || [ -z "$RELEASE_KEY_ALIAS" ] || [ -z "$RELEASE_KEY_PASSWORD" ]; then
+            echo "aab_built=false" >> "$GITHUB_OUTPUT"
+            echo "Release signing secrets are not configured; skipping signed AAB."
+            exit 0
+          fi
+
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > app/release-keystore.jks
+          test -s app/release-keystore.jks
+
+          ./gradlew bundleRelease \
+            -Pandroid.injected.signing.store.file="$PWD/app/release-keystore.jks" \
+            -Pandroid.injected.signing.store.password="$RELEASE_STORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$RELEASE_KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$RELEASE_KEY_PASSWORD"
+
+          test -s app/build/outputs/bundle/release/app-release.aab
+          echo "aab_built=true" >> "$GITHUB_OUTPUT"
+
+      - name: Upload signed Release AAB for Google Play
+        if: steps.release.outputs.aab_built == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sovarion-google-play-release-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14

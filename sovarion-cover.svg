@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">SOVARION World Hegemony</title><desc id="desc">A premium silver globe and metallic SOVARION wordmark against a deep navy strategic world backdrop.</desc>
+<defs>
+ <radialGradient id="bg"><stop offset="0" stop-color="#1d3a50"/><stop offset=".58" stop-color="#0a1928"/><stop offset="1" stop-color="#030811"/></radialGradient>
+ <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".18" stop-color="#aeb9c5"/><stop offset=".38" stop-color="#f7fbff"/><stop offset=".58" stop-color="#788795"/><stop offset=".78" stop-color="#e4ebf2"/><stop offset="1" stop-color="#8795a2"/></linearGradient>
+ <radialGradient id="planet"><stop stop-color="#dce7ef" stop-opacity=".38"/><stop offset=".7" stop-color="#71899c" stop-opacity=".18"/><stop offset="1" stop-color="#dbe8f2" stop-opacity=".04"/></radialGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="18"/></filter>
+ <pattern id="grid" width="70" height="70" patternUnits="userSpaceOnUse"><path d="M70 0H0V70" fill="none" stroke="#8ca7bb" stroke-opacity=".12" stroke-width="1"/></pattern>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/><rect width="1600" height="900" fill="url(#grid)"/>
+<circle cx="1190" cy="410" r="300" fill="#8ed7ed" opacity=".13" filter="url(#glow)"/>
+<circle cx="1190" cy="410" r="260" fill="url(#planet)" stroke="url(#silver)" stroke-opacity=".7" stroke-width="3"/>
+<g fill="none" stroke="#c5d4df" stroke-opacity=".36">
+ <ellipse cx="1190" cy="410" rx="250" ry="92" stroke-width="2"/><ellipse cx="1190" cy="410" rx="250" ry="175" stroke-width="1.5"/>
+ <ellipse cx="1190" cy="410" rx="110" ry="258" stroke-width="1.5"/><path d="M940 410h500M1190 152v516" stroke-width="1"/>
+ <path d="M1000 285q70-80 150-45l65 70-35 45-80 8-25 55-70-25-20-65zM1190 430l75-50 75 35-20 80-65 45-45 90-60-65 20-85z" fill="#9fb1bf" fill-opacity=".2"/>
+</g>
+<g fill="none" stroke="#dce6ef" stroke-opacity=".75" stroke-width="2"><path d="M880 410a310 310 0 0 1 620 0"/><path d="M930 520a280 280 0 0 0 520 0"/></g>
+<path d="M110 690H1490" stroke="#aab8c5" stroke-opacity=".45"/>
+<text x="115" y="370" fill="url(#silver)" font-family="Arial,sans-serif" font-size="108" font-weight="800" letter-spacing="13">SOVARION</text>
+<text x="123" y="438" fill="#d8e1e9" font-family="Arial,sans-serif" font-size="31" letter-spacing="9">WORLD HEGEMONY</text>
+<text x="125" y="505" fill="#9fb1c0" font-family="Arial,sans-serif" font-size="17" letter-spacing="5">LEAD A NATION. SHAPE THE WORLD.</text>
+<text x="125" y="770" fill="#cbd5de" font-family="Arial,sans-serif" font-size="18" letter-spacing="5">GLOBAL STRATEGY  •  ECONOMY  •  DIPLOMACY</text>
+<path d="M115 300h220" stroke="url(#silver)" stroke-width="4"/>
+</svg>

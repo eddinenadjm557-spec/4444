@@ -1,0 +1,44 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+.cache/
+.vite/
+
+# Environment and local secrets
+.env
+.env.*
+!.env.example
+*.local
+local.properties
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Operating systems and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# Android / Gradle artifacts (if a mobile wrapper is added later)
+.gradle/
+.kotlin/
+.externalNativeBuild/
+.cxx/
+captures/
+*.aab
+*.apk
+output-metadata.json
+*.jks
+*.keystore
+*.hprof
+
+# Local exports
+*.zip
+*.bak

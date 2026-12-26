@@ -1,0 +1,20 @@
+/* SOVARION premium silver identity */
+:root{--gold:#c8d2dc;--silver:#dce5ed;--teal:#78c8d8;--line:#35495a}
+body{background:radial-gradient(ellipse at 68% 0%,#20394b 0%,#07111d 58%)}
+.sovarion-cover{position:relative;display:grid;grid-template-columns:minmax(180px,32%) 1fr;align-items:center;gap:clamp(12px,3vw,34px);max-width:1800px;margin:0 auto;padding:clamp(10px,2vw,22px) clamp(12px,2vw,24px);background:linear-gradient(110deg,rgba(5,12,21,.98),rgba(17,35,50,.94));border-bottom:1px solid #718393;overflow:hidden}
+.sovarion-cover:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 25%,rgba(222,235,245,.08) 48%,transparent 65%)}
+.sovarion-cover img{display:block;width:100%;max-height:180px;object-fit:cover;object-position:36% 48%;border:1px solid rgba(211,225,236,.4);border-radius:8px;box-shadow:0 12px 38px #0008}
+.sovarion-cover-copy{position:relative;z-index:1;text-align:right}
+.sovarion-cover-copy strong{display:block;color:#e8eef4;font:800 clamp(22px,3vw,42px)/1.1 Arial,sans-serif;letter-spacing:.14em;text-shadow:0 2px 16px #b9d2e8aa}
+.sovarion-cover-copy span{display:block;margin-top:9px;color:#aebdca;font:600 clamp(9px,1.1vw,13px) Arial,sans-serif;letter-spacing:.2em}
+.brand{color:#d8e1e9;text-shadow:0 0 16px #d8e1e955}
+#next{background:linear-gradient(135deg,#f5f8fb,#9aa8b5);color:#101b26;border-color:#e1e8ef}
+button:focus-visible,a:focus-visible{outline:2px solid #9ddcec;outline-offset:3px}
+@media(max-width:700px){.sovarion-cover{grid-template-columns:1fr;gap:8px}.sovarion-cover img{max-height:130px;object-position:center 42%}.sovarion-cover-copy{text-align:center}.sovarion-cover-copy span{letter-spacing:.12em}header{padding:0 10px;gap:6px;flex-wrap:wrap;height:auto;min-height:64px}main{grid-template-columns:1fr;min-width:0;padding:8px}#map{height:300px}.cards{grid-template-columns:1fr}}
+
+/* Keep touch targets clear of the sticky command header during mobile scrolling. */
+html{scroll-padding-top:92px;scroll-padding-bottom:24px}
+button,input,select,a,.compliance-check{scroll-margin-top:92px;scroll-margin-bottom:24px}
+
+/* Keep the mobile layout viewport aligned with the device width. */
+html,body{width:100%;min-width:0;max-width:100%;overflow-x:clip}
